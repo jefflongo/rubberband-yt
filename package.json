@@ -1,0 +1,7 @@
+{
+  "name": "rubberband-yt",
+  "private": true,
+  "scripts": {
+    "build": "bash scripts/build.sh"
+  }
+}

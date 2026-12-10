@@ -1,0 +1,11 @@
+[package]
+name = "rubberband-yt-bridge"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["staticlib"]
+
+[dependencies]
+rubberband = "0.1.6"
