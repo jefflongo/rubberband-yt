@@ -6,7 +6,11 @@ cd "$(dirname "$0")/.."
 rm -rf build dist
 mkdir -p build dist
 
+node --check content.js
+node --check audio-worklet.js
+
 cargo build \
+  --locked \
   --manifest-path rust/Cargo.toml \
   --release \
   --target wasm32-unknown-emscripten
@@ -38,6 +42,6 @@ em++ rust/target/wasm32-unknown-emscripten/release/librubberband_yt_bridge.a \
 cp manifest.json dist/manifest.json
 cp content.js dist/content.js
 cp -r icons dist/icons
-cp LICENSE.txt dist/LICENSE.txt
+cp LICENSE.md dist/LICENSE.md
 
 echo "wrote dist/"

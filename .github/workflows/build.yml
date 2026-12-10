@@ -76,7 +76,7 @@ jobs:
         run: unzip -l rubberband-yt-*.zip
 
       - name: Upload package
-        uses: actions/upload-artifact@v8
+        uses: actions/upload-artifact@v7
         with:
           name: rubberband-yt
           path: rubberband-yt-*.zip

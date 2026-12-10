@@ -17,7 +17,7 @@ class RubberBandProcessor extends AudioWorkletProcessor {
       .then((lib) => {
         const handle = lib._rb_create(sampleRate, CHANNELS, RENDER_QUANTUM);
         if (!handle) {
-          throw new Error('[rb-yt] rb_create failed');
+          throw new Error('rb_create failed');
         }
 
         this.lib = lib;

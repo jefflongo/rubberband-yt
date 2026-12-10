@@ -1,6 +1,7 @@
 {
   "name": "rubberband-yt",
   "private": true,
+  "license": "GPL-2.0-or-later",
   "scripts": {
     "build": "bash scripts/build.sh"
   }
