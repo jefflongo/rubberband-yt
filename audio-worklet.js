@@ -38,6 +38,7 @@ class RubberBandProcessor extends AudioWorkletProcessor {
     if (rate > 0 && rate !== this.rate) {
       lib._rb_set_rate(this.handle, rate);
       this.rate = rate;
+      reset = true;
     }
 
     if (reset) {

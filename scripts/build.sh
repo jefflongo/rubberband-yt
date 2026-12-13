@@ -12,6 +12,7 @@ node --check audio-worklet.js
 cargo build \
   --locked \
   --manifest-path rust/Cargo.toml \
+  --config rust/.cargo/config.toml \
   --release \
   --target wasm32-unknown-emscripten
 

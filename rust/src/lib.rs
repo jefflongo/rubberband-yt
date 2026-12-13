@@ -35,7 +35,10 @@ pub extern "C" fn rb_create(sample_rate: i32, channels: i32, max_frames: i32) ->
     let max_frames = max_frames as usize;
     let samples = channels * max_frames;
 
-    let options = Options::PROCESS_REALTIME | Options::ENGINE_FINER | Options::PITCH_HIGH_QUALITY;
+    let options = Options::PROCESS_REALTIME
+        | Options::ENGINE_FINER
+        | Options::PITCH_HIGH_QUALITY
+        | Options::CHANNELS_TOGETHER;
     let mut rb = Stretcher::new(sample_rate as u32, channels as u32, options, 1.0, 1.0);
     rb.set_max_process_size(max_frames as u32);
 
@@ -76,7 +79,9 @@ pub unsafe extern "C" fn rb_reset(handle: *mut c_void) {
     }
 }
 
-/// Set the pitch scale rate (0.5 => up one octave, 2.0 => down one octave).
+/// Set the pitch scale from a playback rate: a rate of 0.5 shifts the pitch up one octave
+/// and 2.0 shifts it down one octave, compensating for the pitch change the media element
+/// applies to slowed playback.
 ///
 /// # Safety
 ///
