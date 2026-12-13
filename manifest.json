@@ -9,9 +9,6 @@
     "48": "icons/icon-48.png",
     "128": "icons/icon-128.png"
   },
-  "content_security_policy": {
-    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
-  },
   "minimum_chrome_version": "116",
   "browser_specific_settings": {
     "gecko": {
@@ -24,10 +21,6 @@
       }
     }
   },
-  "host_permissions": [
-    "*://*.youtube.com/*",
-    "*://*.youtube-nocookie.com/*"
-  ],
   "content_scripts": [
     {
       "matches": [

@@ -15,7 +15,7 @@
   let current = null;
   let bypass = false;
 
-  const isSlowed = (video) => Math.abs((video.playbackRate || 1) - 1) > 0.001;
+  const isSlowed = (video) => (video.playbackRate || 1) < 0.999;
 
   function extensionAlive() {
     try {
@@ -27,21 +27,21 @@
 
   async function createContext() {
     const ctx = new AudioContext();
-    const stop = new AbortController();
-    const signal = AbortSignal.any([stop.signal, abort.signal]);
-    const resume = () => ctx.resume().catch(() => { });
+    const resume = () => {
+      if (ctx.state !== 'running') ctx.resume().catch(() => { });
+    };
 
-    for (const type of ['pointerdown', 'keydown']) {
-      document.addEventListener(type, resume, { capture: true, passive: true, signal });
+    for (const type of ['pointerdown', 'keydown', 'play']) {
+      document.addEventListener(type, resume, { capture: true, passive: true, signal: abort.signal });
     }
     resume();
+
     await new Promise((resolve) => {
       const check = () => ctx.state === 'running' && resolve();
-      ctx.addEventListener('statechange', check, { signal });
+      ctx.addEventListener('statechange', check, { signal: abort.signal });
       check();
     });
 
-    stop.abort();
     return ctx;
   }
 
@@ -97,10 +97,10 @@
     }
 
     // check where the audio should be routed to
-    const { video, source, ctx, processor } = tap;
-    const useProcessor = !bypass && isSlowed(video);
+    const { video, source, preservesPitch, ctx, processor } = tap;
+    const useProcessor = !bypass && !video.paused && isSlowed(video);
     const destination = useProcessor ? processor : ctx.destination;
-    video.preservesPitch = !useProcessor;
+    video.preservesPitch = useProcessor ? false : preservesPitch;
 
     // if the destination changed, reconfigure the graph
     const destinationChanged = tap.sink !== destination;
@@ -129,11 +129,17 @@
       if (shouldHijack(video)) {
         const { ctx, processor } = await getAudio();
         if (shouldHijack(video)) {
-
           // get or create a new audio tap from the video
           let tap = taps.get(video);
           if (!tap) {
-            tap = { video, source: ctx.createMediaElementSource(video), sink: null, ctx, processor };
+            tap = {
+              video,
+              source: ctx.createMediaElementSource(video),
+              sink: null,
+              preservesPitch: video.preservesPitch,
+              ctx,
+              processor
+            };
             taps.set(video, tap);
           }
 
@@ -142,7 +148,7 @@
             current.source.disconnect();
             current.source.connect(current.ctx.destination);
             current.sink = current.ctx.destination;
-            current.video.preservesPitch = true;
+            current.video.preservesPitch = current.preservesPitch;
           }
           current = tap;
         }
@@ -155,7 +161,7 @@
   }
 
   // setup event listeners
-  for (const type of ['ratechange', 'playing', 'seeking', 'emptied']) {
+  for (const type of ['ratechange', 'play', 'pause', 'playing', 'seeking', 'emptied']) {
     document.addEventListener(
       type,
       (event) => {

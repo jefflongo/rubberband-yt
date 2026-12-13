@@ -1,0 +1,3 @@
+[env]
+CFLAGS_wasm32_unknown_emscripten = "-msimd128"
+CXXFLAGS_wasm32_unknown_emscripten = "-msimd128"

@@ -10,6 +10,7 @@ class RubberBandProcessor extends AudioWorkletProcessor {
     this.outputIndex = 0;
     this.rate = 1;
     this.skip = 0;
+    this.primed = false;
 
     this.port.onmessage = ({ data }) => this.onMessage(data);
 
@@ -42,6 +43,7 @@ class RubberBandProcessor extends AudioWorkletProcessor {
     if (reset) {
       lib._rb_reset(handle);
       this.skip = lib._rb_start_delay(handle);
+      this.primed = false;
 
       // run pad samples through the processor
       lib.HEAPF32.fill(0, this.inputIndex, this.inputIndex + CHANNELS * RENDER_QUANTUM);
@@ -86,15 +88,25 @@ class RubberBandProcessor extends AudioWorkletProcessor {
       }
     }
 
+    // ensure partial buffers are not emitted
+    const available = Math.max(lib._rb_available(handle), 0);
+    if (!this.primed && available >= 2 * RENDER_QUANTUM) {
+      this.primed = true;
+    }
+    else if (this.primed && available < RENDER_QUANTUM) {
+      this.primed = false;
+    }
+    if (!this.primed) {
+      return true;
+    }
+
     // load rubber band output buffer into output
-    const requested = Math.max(Math.min(lib._rb_available(handle), RENDER_QUANTUM), 0);
-    const retrieved = lib._rb_retrieve(handle, requested);
+    lib._rb_retrieve(handle, RENDER_QUANTUM);
+    const heap = lib.HEAPF32;
     const output = outputs[0];
     for (let c = 0; c < output.length; c++) {
-      const processed = this.outputIndex + Math.min(c, CHANNELS - 1) * RENDER_QUANTUM;
-      for (let i = 0; i < retrieved; i++) {
-        output[c][i] = lib.HEAPF32[processed + i];
-      }
+      const start = this.outputIndex + Math.min(c, CHANNELS - 1) * RENDER_QUANTUM;
+      output[c].set(heap.subarray(start, start + RENDER_QUANTUM));
     }
 
     return true;

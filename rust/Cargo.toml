@@ -9,4 +9,4 @@ publish = false
 crate-type = ["staticlib"]
 
 [dependencies]
-rubberband = "0.1.6"
+rubberband = "0.1.7"
