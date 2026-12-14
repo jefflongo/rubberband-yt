@@ -98,9 +98,10 @@
 
     // check where the audio should be routed to
     const { video, source, preservesPitch, ctx, processor } = tap;
-    const useProcessor = !bypass && !video.paused && isSlowed(video);
-    const destination = useProcessor ? processor : ctx.destination;
-    video.preservesPitch = useProcessor ? false : preservesPitch;
+    const disablePitchPreservation = !bypass && isSlowed(video);
+    const processAudio = disablePitchPreservation && !video.paused;
+    const destination = processAudio ? processor : ctx.destination;
+    video.preservesPitch = disablePitchPreservation ? false : preservesPitch;
 
     // if the destination changed, reconfigure the graph
     const destinationChanged = tap.sink !== destination;
@@ -109,14 +110,14 @@
       source.connect(destination);
       tap.sink = destination;
 
-      if (useProcessor) {
+      if (processAudio) {
         processor.connect(ctx.destination);
       } else {
         processor.disconnect();
       }
     }
 
-    if (useProcessor) {
+    if (processAudio) {
       // notify the processor
       processor.port.postMessage({ rate: video.playbackRate, reset: reset || destinationChanged });
     }
