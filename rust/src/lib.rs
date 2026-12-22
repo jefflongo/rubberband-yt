@@ -35,10 +35,7 @@ pub extern "C" fn rb_create(sample_rate: i32, channels: i32, max_frames: i32) ->
     let max_frames = max_frames as usize;
     let samples = channels * max_frames;
 
-    let options = Options::PROCESS_REALTIME
-        | Options::ENGINE_FINER
-        | Options::PITCH_HIGH_QUALITY
-        | Options::CHANNELS_TOGETHER;
+    let options = Options::PROCESS_REALTIME | Options::ENGINE_FINER | Options::CHANNELS_TOGETHER;
     let mut rb = Stretcher::new(sample_rate as u32, channels as u32, options, 1.0, 1.0);
     rb.set_max_process_size(max_frames as u32);
 

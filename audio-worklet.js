@@ -91,7 +91,7 @@ class RubberBandProcessor extends AudioWorkletProcessor {
 
     // ensure partial buffers are not emitted
     const available = Math.max(lib._rb_available(handle), 0);
-    if (!this.primed && available >= 2 * RENDER_QUANTUM) {
+    if (!this.primed && available >= 4 * RENDER_QUANTUM) {
       this.primed = true;
     }
     else if (this.primed && available < RENDER_QUANTUM) {
