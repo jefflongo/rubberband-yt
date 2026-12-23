@@ -11,9 +11,7 @@ The following must be available on the system PATH:
 - [NodeJS](https://github.com/nvm-sh/nvm)
 - [emsdk](https://github.com/emscripten-core/emsdk)
 - [Rust toolchain](https://rustup.rs) with the `wasm32-unknown-emscripten` target
-  -   ```bash
-      rustup target add wasm32-unknown-emscripten
-      ```
+  - `rustup target add wasm32-unknown-emscripten`
 - [Clang](https://github.com/llvm/llvm-project/releases) (>=9.0)
 
 ## Build
